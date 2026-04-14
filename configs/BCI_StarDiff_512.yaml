@@ -1,0 +1,101 @@
+# BCI H&E → HER2 Star-Diff (512×512)
+#
+# Star-Diff (arXiv 2508.02528): RDDM-based dual-path restoration diffusion
+# for virtual staining. Two lightweight UNets (lucidrains style, ~30M each):
+#   res_net:   predicts restoration residual r_θ ≈ I_res = H&E - IHC
+#   noise_net: predicts Gaussian noise ε_θ ≈ ε
+#
+# Based on RDDM experiment 2 defaults: bs=1, lr=8e-5, L1 loss, DDIM 10 steps.
+runner: "StarDiffRunner"
+
+training:
+  n_epochs: 100
+  n_steps: 400000
+  save_interval: 10
+  sample_interval: 5
+  validation_interval: 10
+  accumulate_grad_batches: 2
+
+testing:
+  clip_denoised: True
+  sample_num: 1
+
+data:
+  dataset_name: 'BCI'
+  dataset_type: 'custom_aligned'
+  dataset_config:
+    dataset_path: '/path/to/BCI/dataset'
+    image_size: 512
+    channels: 3
+    to_normal: True
+    flip: True
+    crop: True
+    load_size: 1024
+  train:
+    batch_size: 1
+    shuffle: True
+  val:
+    batch_size: 1
+    shuffle: True
+  test:
+    batch_size: 1
+
+model:
+  model_name: "StarDiff-512"
+  model_type: "StarDiff"
+  # Legacy flags (kept for runner compatibility, not used by StarDiff)
+  latent_before_quant_conv: False
+  normalize_latent: False
+  only_load_latent_mean_std: False
+
+  EMA:
+    use_ema: True
+    ema_decay: 0.995
+    update_ema_interval: 8
+    start_ema_step: 30000
+
+  BB:
+    optimizer:
+      weight_decay: 0.000
+      optimizer: 'Adam'
+      lr: 8.e-5
+      beta1: 0.9
+
+    lr_scheduler:
+      factor: 0.5
+      patience: 3000
+      threshold: 0.0001
+      cooldown: 3000
+      min_lr: 5.e-7
+
+    params:
+      # === Star-Diff / RDDM diffusion parameters ===
+      num_timesteps: 1000      # Total diffusion steps T
+      sum_scale: 0.01          # β̄²_T: total noise variance at t=T (RDDM restoration default)
+      ddim_sampling_eta: 0.0   # DDIM eta: 0=deterministic, 1=DDPM stochastic
+      loss_type: 'l1'          # Loss: L1 (RDDM default) or L2
+      sample_step: 10          # Number of DDIM sampling steps
+
+      # Legacy params (needed by runner/config system, unused by StarDiff)
+      skip_sample: True
+      sample_type: 'linear'
+      mt_type: 'linear'
+      objective: 'pred_res_noise'
+      eta: 1.0
+      max_var: 1.0
+
+      # === UNet architecture (lucidrains lightweight UNet) ===
+      # Two copies are instantiated: res_net and noise_net.
+      # Each UNet: ~30M params (dim=64, 4 levels).
+      # Total: ~60M params for both UNets.
+      UNetParams:
+        image_size: 512              # Spatial resolution
+        dim: 64                      # Base channel count
+        dim_mults: !!python/tuple    # Channel multipliers per level
+          - 1                        # Level 0: 64 channels,  512×512
+          - 2                        # Level 1: 128 channels, 256×256
+          - 4                        # Level 2: 256 channels, 128×128
+          - 8                        # Level 3: 512 channels,  64×64
+        channels: 3                  # Image channels (RGB)
+        condition_channels: 3        # Condition image channels (H&E RGB)
+        resnet_block_groups: 8       # GroupNorm groups

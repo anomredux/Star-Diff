@@ -1,0 +1,49 @@
+[project]
+name = "star-diff"
+version = "0.1.0"
+description = "Star-Diff: Unofficial implementation of residual denoising diffusion for H&E-to-IHC virtual staining"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+dependencies = [
+    "torch>=2.0",
+    "torchvision",
+    "einops>=0.6",
+    "pyyaml",
+    "pillow",
+    "tensorboard",
+    "tqdm",
+    "numpy",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "ruff>=0.4",
+    "black>=24.0",
+]
+eval = [
+    "lpips",
+    "scipy",
+    "scikit-image",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+ignore = ["E501", "B027"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["model", "runners", "datasets", "evaluation"]
+
+[tool.black]
+line-length = 88
+target-version = ["py39"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
+filterwarnings = ["ignore::DeprecationWarning"]

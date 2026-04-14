@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Experiment results
+results/
+evaluations/
+
+# Checkpoints and model weights
+*.pth
+*.pt
+*.ckpt
+
+# TensorBoard logs
+**/log/events.*
+
+# Data (too large for git)
+data/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# pytest / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Misc
+*.log
+wandb/
