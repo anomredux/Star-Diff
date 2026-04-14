@@ -37,6 +37,6 @@ jobs:
       - name: Install dependencies
         run: |
           pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          pip install einops pyyaml tqdm pillow tensorboard pytest numpy
+          pip install einops pyyaml tqdm pillow tensorboard pytest numpy omegaconf
       - name: Run tests (slow tests auto-skipped)
         run: PYTHONPATH=. pytest tests/ -v --tb=short

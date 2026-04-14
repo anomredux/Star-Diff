@@ -3,7 +3,12 @@
 import argparse
 import importlib
 
-import omegaconf.dictconfig
+try:
+    import omegaconf.dictconfig
+
+    _OMEGACONF_TYPES = (dict, omegaconf.dictconfig.DictConfig)
+except ImportError:
+    _OMEGACONF_TYPES = (dict,)
 
 from register import Registers
 
@@ -11,7 +16,7 @@ from register import Registers
 def dict2namespace(config):
     namespace = argparse.Namespace()
     for key, value in config.items():
-        if isinstance(value, (dict, omegaconf.dictconfig.DictConfig)):
+        if isinstance(value, _OMEGACONF_TYPES):
             new_value = dict2namespace(value)
         else:
             new_value = value
